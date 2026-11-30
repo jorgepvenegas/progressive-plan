@@ -11,8 +11,9 @@ The skills use the open [Agent Skills](https://agentskills.io) format. Each one 
 | `progressive-plan` | Starting from an issue or request, sizing the work, writing a master plan and just-in-time phase plans, approving each phase, and delegating implementation. Supports unattended yolo mode for a whole-plan draft PR. |
 | `plan-resume` | Starting a new session against an existing `docs/plans` master and phase plans, or continuing after an interruption. |
 | `refine-phase` | The user rejects an unapproved phase plan or asks for changes before approving it. |
+| `purge` | Running an ambitious maintenance campaign: deleting dead code, chasing a 100x speedup, converting fixed bugs into property tests, proving invariants, or a surgical clean-code pass. Human-invoked only with `/skill:purge <mission>`. |
 
-`plan-resume` and `refine-phase` expect `progressive-plan` to be installed next to them.
+`plan-resume` and `refine-phase` expect `progressive-plan` to be installed next to them. `purge` is independent and human-invoked.
 
 ## Workflow
 
