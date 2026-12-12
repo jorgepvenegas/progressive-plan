@@ -59,6 +59,8 @@ When a plan is ready for review, the skill asks whether to open a draft PR so th
 
 `new --size small` uses compact master and phase templates. All sizes keep the same required sections and gates.
 
+Each plan also gets `progress.md`, a generated one-page view for humans: current status, one line per phase, the next action, proof, decisions, and links. The lifecycle commands refresh it automatically; run `digest <plan-dir>` to regenerate it by hand or `digest <plan-dir> --stdout` to print it. `master.md` and the phase plans stay complete for the implementing agent.
+
 ## Yolo mode
 
 Yolo mode implements a whole master plan unattended and returns a draft PR for a human to review. The user authorizes it once, at plan creation:

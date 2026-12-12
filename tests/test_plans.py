@@ -723,6 +723,8 @@ class CommitAndCloseTests(PlanTestCase):
         self.assertIn("| P1 | Build | Add the behavior | none | done |", master)
         self.assertIn("Status: complete", master)
         self.assertIn("| P1 |", master.split("## 11. Closeout history")[1])
+        progress = (plan_dir / "progress.md").read_text(encoding="utf-8")
+        self.assertIn("**Done — P1 Build**: The command prints ok.", progress)
         self.assert_ok(run_cli(self.tmp, "check", str(plan_dir)))
 
     def test_close_rejects_unchecked_standards(self) -> None:
@@ -955,6 +957,49 @@ class CondenseTests(PlanTestCase):
         self.assertIn("working tree is not clean", result.stdout + result.stderr)
 
 
+class DigestTests(PlanTestCase):
+    def test_new_writes_progress_page(self) -> None:
+        plan_dir = self.new_plan()
+        progress = (plan_dir / "progress.md").read_text(encoding="utf-8")
+        self.assertIn("# Test Plan — progress", progress)
+        self.assertIn("master v1", progress)
+        self.assertIn("no phases yet", progress)
+
+    def test_add_phase_refreshes_progress_page(self) -> None:
+        plan_dir = self.new_plan()
+        self.assert_ok(
+            run_cli(
+                self.tmp,
+                "add-phase",
+                str(plan_dir),
+                "First phase",
+                "--outcome",
+                "Build the thing",
+                "--outline",
+            )
+        )
+        progress = (plan_dir / "progress.md").read_text(encoding="utf-8")
+        self.assertIn("master v2", progress)
+        self.assertIn("**Planned — P1 First phase**: Build the thing", progress)
+
+    def test_digest_uses_result_and_proof(self) -> None:
+        plan_dir = make_valid_plan(self.tmp, "done", dod_checked=True)
+        result = run_cli(self.tmp, "digest", str(plan_dir), "--stdout")
+        self.assert_ok(result)
+        self.assertIn("**Done — P1 Build**: The command prints ok.", result.stdout)
+        self.assertIn("P1 proof:", result.stdout)
+
+    def test_digest_is_stale_after_master_version_bump(self) -> None:
+        plan_dir = self.new_plan()
+        master = self.master(plan_dir).replace(
+            "- Master version: 1", "- Master version: 2", 1
+        )
+        (plan_dir / "master.md").write_text(master, encoding="utf-8")
+        result = run_cli(self.tmp, "check", str(plan_dir))
+        self.assert_ok(result)
+        self.assertIn("progress.md shows master v1", result.stdout)
+
+
 class ResumeAndReportTests(PlanTestCase):
     def test_resume_reports_branch_mismatch(self) -> None:
         init_git(self.tmp)
@@ -1069,6 +1114,11 @@ class ResumeAndReportTests(PlanTestCase):
                 f"small phase template missing {heading}",
             )
         self.assertIn("Risks and unknowns", planlib.PHASE_HEADINGS)
+        for template in (phase_template, small_phase_template):
+            self.assertIn("- Result:", template)
+            self.assertIn("- Proof:", template)
+        for template in (master_template, small_master_template):
+            self.assertIn("progress.md", template)
 
 
 class ValidationCharacterizationTests(PlanTestCase):
