@@ -17,7 +17,7 @@ At the first turn of the new session, do not ask the user to re-explain the task
 python3 <skill-dir>/scripts/resume_status.py docs/plans/<slug>
 ```
 
-Use `--json` when another tool needs the state, and `--phase P<n>` to inspect a specific phase.
+Use `--json` when another tool needs the state, and `--phase P<n>` to inspect a specific phase. For the one-page human view, read `progress.md`; if it is missing or stale, refresh it with `progressive_plan.py digest <plan-dir>` and include it in the next plan commit.
 
 `<skill-dir>` is this skill's directory. `<progressive-plan-dir>` is its sibling directory, next to this skill in the installed skills folder.
 
@@ -29,6 +29,7 @@ Run these commands from the repository root, using the absolute plan directory:
 python3 <skill-dir>/scripts/resume_status.py docs/plans/<slug>
 python3 <progressive-plan-dir>/scripts/progressive_plan.py check docs/plans/<slug>
 python3 <progressive-plan-dir>/scripts/progressive_plan.py status docs/plans/<slug>
+python3 <progressive-plan-dir>/scripts/progressive_plan.py digest docs/plans/<slug> --stdout
 ```
 
 Then read, in full:

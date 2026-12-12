@@ -125,6 +125,8 @@ def valid_plan(
     checked = "x" if done else " "
     verdict = "addressed" if done else "pending"
     evidence = '`python3 -c "print(\'ok\')"` — ok' if done else "pending"
+    result = "The command prints ok." if done else "pending"
+    proof = evidence
     coverage = "met" if done else "pending"
     implemented_by = "worker-1" if done else "pending"
     implemented_at = "2026-11-14" if done else "pending"
@@ -224,6 +226,8 @@ None.
 
 - Date: 2026-11-14
 - Session: test
+- Result: {result}
+- Proof: {proof}
 - Verdict: {verdict}
 - Steps complete: S1
 - Verification run: python3 -c "print('ok')" — ok
