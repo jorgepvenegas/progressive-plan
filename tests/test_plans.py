@@ -1064,6 +1064,57 @@ class ResumeAndReportTests(PlanTestCase):
         self.assertIn("| P1 |", result.stdout)
         self.assertIn("## Validation", result.stdout)
 
+    def test_pr_body_follows_review_template(self) -> None:
+        make_valid_plan(self.tmp, "done", dod_checked=True)
+        result = run_cli(
+            self.tmp,
+            "pr-body",
+            "plans/valid-plan",
+            "--door",
+            "two-way",
+            "--blast-radius",
+            "contained",
+            "--danger-note",
+            "No migration.",
+        )
+        self.assert_ok(result)
+        self.assertNotIn("# Valid Plan", result.stdout)
+        self.assertIn("## Summary", result.stdout)
+        self.assertIn("```mermaid", result.stdout)
+        self.assertIn("Delivered in 1 phase: P1 Build", result.stdout)
+        self.assertIn("## Evidence", result.stdout)
+        self.assertIn("- **Before:**", result.stdout)
+        self.assertIn("**After:**", result.stdout)
+        self.assertIn("| D1 | met |", result.stdout)
+        self.assertIn("## Merge Danger", result.stdout)
+        self.assertIn("**Door:** two-way", result.stdout)
+        self.assertIn("**Blast Radius:** contained", result.stdout)
+        self.assertIn("No migration.", result.stdout)
+
+    def test_pr_body_diff_sketch_excludes_plan_files(self) -> None:
+        init_git(self.tmp)
+        plan_dir = make_valid_plan(self.tmp, "done", dod_checked=True)
+        (self.tmp / "app.py").write_text("ok\n", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=self.tmp, check=True)
+        subprocess.run(
+            ["git", "commit", "-qm", "P1: build"], cwd=self.tmp, check=True
+        )
+        result = run_cli(
+            self.tmp,
+            "pr-body",
+            str(plan_dir),
+            "--door",
+            "two-way",
+            "--blast-radius",
+            "contained",
+            "--base",
+            "HEAD~1",
+        )
+        self.assert_ok(result)
+        self.assertIn("app.py", result.stdout)
+        self.assertIn("+1 -0", result.stdout)
+        self.assertNotIn("plans/valid-plan", result.stdout)
+
     def test_templates_match_required_headings(self) -> None:
         master_template = (
             ROOT
