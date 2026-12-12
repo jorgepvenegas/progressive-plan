@@ -318,6 +318,7 @@ class ScaffoldTests(PlanTestCase):
             encoding="utf-8"
         )
         self.assertIn("Keep this phase to one outcome.", plan_text)
+        self.assertIn("**End-to-end path:** S1 —", plan_text)
 
     def test_add_phase_preserves_insertion_order(self) -> None:
         plan_dir = self.new_plan()
@@ -438,6 +439,66 @@ class ApprovalTests(PlanTestCase):
         self.assert_ok(result)
         self.assert_ok(run_cli(self.tmp, "check", "plans/valid-plan"))
         self.assertIn("Status: ready", self.plan(self.tmp / "plans" / "valid-plan"))
+
+    def test_approve_requires_end_to_end_path(self) -> None:
+        plan_dir = make_valid_plan(self.tmp, "planned")
+        plan_file = plan_dir / "phases" / "01-build" / "plan.md"
+        plan_text = plan_file.read_text(encoding="utf-8").replace(
+            "**End-to-end path:** S1 — the command prints ok.\n\n", "", 1
+        )
+        plan_file.write_text(plan_text, encoding="utf-8")
+        result = run_cli(self.tmp, "approve", str(plan_dir), "P1", "--by", "Jorge")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("End-to-end path", result.stdout + result.stderr)
+
+    def test_approve_rejects_unknown_end_to_end_step(self) -> None:
+        plan_dir = make_valid_plan(self.tmp, "planned")
+        plan_file = plan_dir / "phases" / "01-build" / "plan.md"
+        plan_text = plan_file.read_text(encoding="utf-8").replace(
+            "**End-to-end path:** S1 —", "**End-to-end path:** S9 —", 1
+        )
+        plan_file.write_text(plan_text, encoding="utf-8")
+        result = run_cli(self.tmp, "approve", str(plan_dir), "P1", "--by", "Jorge")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unknown step S9", result.stdout + result.stderr)
+
+    def test_approve_accepts_refactor_with_reason(self) -> None:
+        plan_dir = make_valid_plan(self.tmp, "planned")
+        plan_file = plan_dir / "phases" / "01-build" / "plan.md"
+        plan_text = plan_file.read_text(encoding="utf-8").replace(
+            "**End-to-end path:** S1 — the command prints ok.",
+            "**End-to-end path:** S1 — none: pure refactor; the command output and suite are unchanged.",
+            1,
+        )
+        plan_file.write_text(plan_text, encoding="utf-8")
+        result = run_cli(self.tmp, "approve", str(plan_dir), "P1", "--by", "Jorge")
+        self.assert_ok(result)
+
+    def test_check_rejects_unfilled_end_to_end_path(self) -> None:
+        plan_dir = make_valid_plan(self.tmp, "ready")
+        plan_file = plan_dir / "phases" / "01-build" / "plan.md"
+        plan_text = plan_file.read_text(encoding="utf-8").replace(
+            "**End-to-end path:** S1 — the command prints ok.",
+            "**End-to-end path:** S1 — pending",
+            1,
+        )
+        plan_file.write_text(plan_text, encoding="utf-8")
+        result = run_cli(self.tmp, "check", str(plan_dir))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("not filled in", result.stdout + result.stderr)
+
+    def test_check_rejects_none_without_reason(self) -> None:
+        plan_dir = make_valid_plan(self.tmp, "ready")
+        plan_file = plan_dir / "phases" / "01-build" / "plan.md"
+        plan_text = plan_file.read_text(encoding="utf-8").replace(
+            "**End-to-end path:** S1 — the command prints ok.",
+            "**End-to-end path:** S1 — none.",
+            1,
+        )
+        plan_file.write_text(plan_text, encoding="utf-8")
+        result = run_cli(self.tmp, "check", str(plan_dir))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("without a reason", result.stdout + result.stderr)
 
     def test_approve_rejects_stale_master_version(self) -> None:
         plan_dir = make_valid_plan(self.tmp, "planned")
