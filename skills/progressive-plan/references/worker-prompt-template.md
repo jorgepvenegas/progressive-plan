@@ -38,7 +38,7 @@ Code standards:
 
 Work:
 1. Read the master plan, phase plan, and prior discoveries applied table.
-2. Implement S1 as the thinnest end-to-end path first: entry point, new behavior, observable result. Run its verification before widening the path in later steps. If the plan's steps are layer-by-layer with no end-to-end first step, stop and report the gap; do not redesign the phase.
+2. Implement S1 as the thinnest end-to-end path — the tracer bullet — first: entry point, new behavior, observable result. Run its verification before widening the path in later steps. If the plan's steps are layer-by-layer with no end-to-end first step, stop and report the gap; do not redesign the phase.
 3. Implement the remaining steps one at a time, widening or deepening the path. Run each step's verification and record the command and a one-line result in the phase plan.
 4. Run the phase verification, the master's standards commands, and the relevant full test suite.
 5. Fill the phase plan's Code standards check and Closeout sections: one-sentence `Result`, `Proof`, verdict, steps complete, verification run, coverage table, discoveries, and remaining work. Set `Implemented by` to your worker name or ID and `Implemented at` to the implementation date.

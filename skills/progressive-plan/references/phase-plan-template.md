@@ -24,7 +24,7 @@
 
 <What this phase delivers and how it moves the master objective forward. One or two sentences.>
 
-**End-to-end path:** S1 — <entry point → new behavior → observable result. For a phase with no behavior change, write S1 — none: reason, and say what proves the behavior is unchanged.>
+**End-to-end path:** S1 — <tracer bullet: entry point → new behavior → observable result. For a phase with no behavior change, write S1 — none: reason, and say what proves the behavior is unchanged.>
 
 ## 2. Scope
 
