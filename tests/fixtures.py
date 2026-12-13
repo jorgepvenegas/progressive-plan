@@ -161,6 +161,8 @@ def valid_plan(
 
 Add the behavior.
 
+**End-to-end path:** S1 — the command prints ok.
+
 ## 2. Master traceability
 
 | Master item | How this phase advances it | Phase criterion |

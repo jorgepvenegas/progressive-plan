@@ -28,7 +28,7 @@ flowchart TD
     Existing -->|Yes| Resume["plan-resume<br/>reconstruct state from plans and git"]
 
     Intake --> Master[("master.md<br/>objective, goal flow, definition of done, phase map")]
-    Master -->|add-phase / write-plan| Phase[("phase plan<br/>steps, acceptance, verification")]
+    Master -->|add-phase / write-plan| Phase[("phase plan<br/>end-to-end S1, steps, acceptance, verification")]
     Resume -->|current phase| Phase
 
     Phase --> Check{"check<br/>content and coverage?"}
@@ -55,7 +55,7 @@ flowchart TD
 
 When a plan is ready for review, the skill asks whether to open a draft PR so the user can read it on GitHub. If one is open, the skill pushes at phase boundaries: a plan before its approval request, and the phase commit with its closeout metadata when the phase closes. When the master plan is complete, it asks whether to keep the plan files or remove them from the PR. Keeping them archives the plan under `docs/plans/archive/<slug>/`, so a new master plan can use the active path again; removing them leaves only the product changes in the PR. Before review starts, the condense gate rebuilds the branch as one commit per phase and verifies the product tree is unchanged. After that decision, the skill updates the PR title to a conventional-commit title (`feat:`, `fix:`, and so on) and applies a brief PR body: a summary diagram and diff sketch, before/after evidence, and a merge-danger note. `pr-body` generates the draft from the plan and git history.
 
-`add-phase --outline` adds a `planned` row without a plan; `write-plan` creates the plan just in time. `approve` validates the plan content before recording approval. It refuses a plan that still contains template placeholders, has no steps or acceptance criteria, or omits an affecting discovery. After review, `record-commit` records the phase commit and implementer, and `close` is the only transition that marks a phase done. `close` requires an `addressed` closeout, a `met` row for every criterion and claimed definition-of-done item, a checked code-standards list, an implementer, and a real commit. `check --strict` turns warnings into errors for CI.
+`add-phase --outline` adds a `planned` row without a plan; `write-plan` creates the plan just in time. `approve` validates the plan content before recording approval. It refuses a plan that still contains template placeholders, has no steps or acceptance criteria, omits an affecting discovery, or does not name its end-to-end path at S1. Every phase is a vertical slice, a tracer bullet: S1 is the thinnest end-to-end path through the layers the phase touches, and later steps widen or deepen it. A pure refactor or migration records `none` with the reason and what proves the behavior is unchanged. After review, `record-commit` records the phase commit and implementer, and `close` is the only transition that marks a phase done. `close` requires an `addressed` closeout, a `met` row for every criterion and claimed definition-of-done item, a checked code-standards list, an implementer, and a real commit. `check --strict` turns warnings into errors for CI.
 
 `new --size small` uses compact master and phase templates. All sizes keep the same required sections and gates.
 
